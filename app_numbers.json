@@ -1,0 +1,32 @@
+{
+ "task": "regression",
+ "target": "peak_ppr_ppg",
+ "columns": [
+  "pick",
+  "round",
+  "RAS",
+  "rush_yards",
+  "ypa",
+  "yco_att",
+  "mtf_pct",
+  "yprr",
+  "breakout_age",
+  "early_declare"
+ ],
+ "defaults": {
+  "pick": 120.0,
+  "round": 4.0,
+  "RAS": 7.4,
+  "rush_yards": 960.25,
+  "ypa": 5.666666666666667,
+  "yco_att": 3.4433333333333334,
+  "mtf_pct": 0.22061498381694097,
+  "yprr": 1.0662500000000001,
+  "breakout_age": 20.229979466119097,
+  "early_declare": 0.0
+ },
+ "err_lo": -8.234783638090857,
+ "err_hi": 7.081458323303284,
+ "level": 0.9,
+ "measured_coverage": 0.8571428571428571
+}

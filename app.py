@@ -1,0 +1,47 @@
+import json
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+import matplotlib.pyplot as plt
+
+st.set_page_config(page_title="Rookie RB Fantasy Predictor", layout="wide")
+st.title("Rookie RB Fantasy Predictor")
+st.markdown("Predicts a rookie running back's peak PPR points per game from his draft pick, for fantasy rookie drafts.")
+
+@st.cache_resource
+def load():
+    return joblib.load("model.pkl"), json.load(open("app_numbers.json"))
+
+model, nums = load()
+
+st.sidebar.header("Player")
+pick = st.sidebar.slider("Draft pick (overall)", 1, 260, 64)
+
+def draft_round(p):
+    return min(7, (p - 1) // 32 + 1)
+
+# Start from the training medians, then put in the user's choice
+row = {**nums["defaults"], "pick": pick, "round": draft_round(pick)}
+X = pd.DataFrame([row])[nums["columns"]]
+
+pred = model.predict(X)[0]
+lo, hi = max(pred + nums["err_lo"], 0), pred + nums["err_hi"]   # points per game can't go below 0
+c1, c2 = st.columns(2)
+c1.metric("Predicted peak PPR points per game", f"{pred:,.1f}")
+c2.metric(f"{nums['level']:.0%} interval", f"{lo:,.1f} to {hi:,.1f}")
+st.caption(f"The interval is the middle 90% of the errors the model made on held-out players; on other "
+           f"held-out players it covered {nums['measured_coverage']:.0%}. It shows typical error, not "
+           "uncertainty in the model itself.")
+
+# The prediction across draft pick, with the band
+grid = np.arange(1, 261)
+Xg = pd.DataFrame([{**row, "pick": p, "round": draft_round(p)} for p in grid])[nums["columns"]]
+pg = model.predict(Xg)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.fill_between(grid, np.maximum(pg + nums["err_lo"], 0), pg + nums["err_hi"], alpha=0.2)
+ax.plot(grid, pg)
+ax.axvline(pick, ls="--", color="red")
+ax.set_xlabel("Draft pick (overall)")
+ax.set_ylabel("Predicted peak PPR points per game")
+st.pyplot(fig)
