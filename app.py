@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 st.set_page_config(page_title="Rookie RB Fantasy Predictor", layout="wide")
 st.title("Rookie RB Fantasy Predictor")
 st.markdown("Predicts a rookie running back's peak PPR points per game from his draft pick, for fantasy rookie drafts.")
+st.caption("Only draft pick changes here; college stats, RAS and age are set to the typical (median) drafted RB.")
 
 @st.cache_resource
 def load():
@@ -47,7 +48,10 @@ Xg = pd.DataFrame([{**row, "pick": p, "round": draft_round(p)} for p in grid])[n
 pg = model.predict(Xg)
 fig, ax = plt.subplots(figsize=(7, 4))
 ax.fill_between(grid, np.maximum(pg + nums["err_lo"], 0), pg + nums["err_hi"], alpha=0.2)
-ax.plot(grid, pg)
+ev = np.array([nums["role_rate"][str(draft_round(p))] for p in grid]) * pg
+ax.plot(grid, pg, label="If he gets a role")
+ax.plot(grid, ev, ls=":", label="Expected (chance × PPG)")
+ax.legend()
 ax.axvline(pick, ls="--", color="red")
 ax.set_xlabel("Draft pick (overall)")
 ax.set_ylabel("Predicted peak PPR points per game")
