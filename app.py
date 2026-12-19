@@ -27,9 +27,16 @@ X = pd.DataFrame([row])[nums["columns"]]
 
 pred = model.predict(X)[0]
 lo, hi = max(pred + nums["err_lo"], 0), pred + nums["err_hi"]   # points per game can't go below 0
-c1, c2 = st.columns(2)
-c1.metric("Predicted peak PPR points per game", f"{pred:,.1f}")
-c2.metric(f"{nums['level']:.0%} interval", f"{lo:,.1f} to {hi:,.1f}")
+rnd = str(int(row["round"]))
+p_role = nums["role_rate"][rnd]
+
+c1, c2, c3 = st.columns(3)
+c1.metric("Chance of a 6+ game season", f"{p_role:.0%}")
+c2.metric("Peak PPG if he gets a role", f"{pred:,.1f}")
+c3.metric("90% range if he gets a role", f"{lo:,.1f} to {hi:,.1f}")
+st.metric("Expected peak PPG (chance × PPG if role)", f"{p_role * pred:,.1f}")
+st.caption(f"The chance is the share of round-{rnd} RBs drafted 2015–2022 who had a 6+ game "
+           f"season ({nums['role_n'][rnd]} players), so it is rough.")
 st.caption(f"The interval is the middle 90% of the errors the model made on held-out players; on other "
            f"held-out players it covered {nums['measured_coverage']:.0%}. It shows typical error, not "
            "uncertainty in the model itself.")
